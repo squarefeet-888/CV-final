@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Generator</title>
+<style>
+:root{--ink:#1c2530;--mut:#6b7783;--line:#e3e8ee;--brand:#4f46e5}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink);background:#eef1f5}
+header.top{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:8px 14px}
+.pri{background:var(--brand);color:#fff;font-weight:600}.sec{background:#eceffd;color:var(--brand)}.del{background:none;color:#b3261e;padding:6px 8px}
+.app{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 56px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:14px;overflow:auto;height:calc(100vh - 56px);position:sticky;top:56px}
+details.g{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;background:#fff}details>summary{display:block;cursor:pointer;user-select:none}details.g>summary{padding:10px 12px;font-weight:600;cursor:pointer}details.g>div{padding:0 12px 12px}
+details.m{border-top:1px solid var(--line)}details.m summary{padding:8px 0;cursor:pointer;color:var(--ink)}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}input[type=checkbox],input[type=range],input[type=color]{width:auto;padding:0}input[type=color]{width:38px;height:30px}
+textarea{min-height:70px;resize:vertical}.r2{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#fafbfc}.card .bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}.card.dn .f{display:none}
+.fmts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.fmt{position:relative;border:2px solid var(--line);border-radius:8px;background:#fff;padding:3px;text-align:center;font-size:11px;color:var(--mut);cursor:pointer}
+.fmt img,.cth{width:100%;display:block;border-radius:4px;background:#f3f4f6;aspect-ratio:595/842;object-fit:cover;object-position:top}.fmt.on{border-color:var(--brand);color:var(--brand);font-weight:700}
+.cth{display:flex;background:#fff;border:1px solid #e5e7eb;overflow:hidden}.cth i{width:32%;background:var(--sb);box-shadow:inset 0 22px 0 rgba(128,128,128,.18)}.cth b{flex:1;background:repeating-linear-gradient(#d7dde5 0 3px,transparent 3px 10px);background-position:0 24px;box-shadow:inset 0 18px 0 var(--hb)}.cth.hd-none b{box-shadow:none}.cth.hd-cv b{box-shadow:inset 0 10px 0 var(--a)}.cth.r{flex-direction:row-reverse}.cth.n i{display:none}
+.x{position:absolute;top:0;right:0;background:#fff;color:#b3261e;padding:0 6px;border-radius:0 6px 0 6px;font-weight:700}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
+.pp{width:70px;height:90px;border-radius:6px;background:#e4e8ee;object-fit:cover;display:block}
+.main{padding:20px;overflow:auto}.pwrap{width:max-content;margin:0 auto}
+.modal{display:none;position:fixed;inset:0;background:rgba(20,24,32,.72);z-index:20;flex-direction:column}.modal.open{display:flex}
+.mbar{background:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center}.mbody{flex:1;overflow:auto;padding:20px}
+/* paper */
+.paper{width:794px;min-height:1123px;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.12);display:flex;flex-direction:column;line-height:1.45;color:#222}
+.paper.nb h1,.paper.nb h3{font-weight:400}
+.hd{display:flex;align-items:center;gap:18px;padding:26px 36px;background:var(--hb);color:var(--hf)}.hd.rt{flex-direction:row-reverse;justify-content:space-between}
+.hd h1{margin:0;font-size:2.3em;line-height:1.1}.hd .role{opacity:.9;margin-top:3px;font-size:1.1em}.hd .ct{margin-top:6px;opacity:.9;font-size:.92em}
+.rtitle{text-align:center;font-size:2.1em;font-weight:700;letter-spacing:.2em;padding:20px 10px 12px;color:#222;border-bottom:3px solid var(--a)}.cvt{text-align:center;font-size:2.1em;font-weight:700;padding:26px 0 6px}
+.ph{width:84px;height:108px;border-radius:8px;object-fit:cover;object-position:top;background:#d9dee5;flex:none;display:grid;place-items:center;color:#7c8794;font-weight:700;font-size:26px}
+.body{flex:1;display:grid}.body.l{grid-template-columns:200px 1fr}.body.r{grid-template-columns:1fr 200px}.body.n{grid-template-columns:1fr}
+.body aside{background:var(--sb);color:var(--sf);padding:24px 18px}.body.r aside{order:2}.body main{padding:24px 34px}
+.body aside .ph{margin:0 auto 14px;width:110px;height:141px}.body aside h1{font-size:1.4em;margin:0 0 2px}.body aside .role{opacity:.9;margin-bottom:10px}
+.body aside h3{color:inherit;border-color:rgba(128,128,128,.4);background:none}.body aside .ln{margin:3px 0;word-break:break-word}
+h3{font-size:1.17em;margin:16px 0 8px;color:var(--a);padding-bottom:3px}h3:first-child{margin-top:0}
+.h-line h3{border-bottom:1.5px solid var(--a)}.h-bar h3{background:var(--a);color:#fff;padding:3px 8px}.h-blk h3{display:inline-block;background:#000;color:#fff;padding:2px 9px;text-transform:uppercase;font-size:1em}.h-pl h3{color:var(--a)}
+.en{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin-bottom:10px}.dl .en{grid-template-columns:96px 1fr}.en .dt{color:#666;font-size:.92em;white-space:nowrap}.dl .en .dt{grid-row:1}
+.en b{display:block}.en .og{color:var(--a)}.en ul,ul.bl{margin:3px 0 0;padding-left:16px}.en ul{grid-column:1/-1}.dl .en ul,.dl .en .tt{grid-column:2}
+.dots{letter-spacing:2px;font-size:.9em}.lg{display:flex;justify-content:space-between;margin:3px 0}
+.tags{display:flex;flex-wrap:wrap;gap:4px 12px}.tags span::before{content:"■ ";color:var(--a);font-size:.75em}.body aside .tags{display:block}.body aside .tags span{display:block;margin:2px 0}.body aside .tags span::before{color:inherit}
+table.pd td{padding:2px 8px 2px 0;vertical-align:top}table.pd td:first-child{font-weight:700;width:105px}
+.simg{display:block;max-height:64px;max-width:230px;margin:4px 0}.sig{margin-top:26px}.sig .sn{font:italic 26px 'Brush Script MT','Segoe Script',cursive;border-bottom:1px solid #444;display:inline-block;min-width:180px;padding:0 6px}.ft{border-top:1px solid #ccc;text-align:center;padding:8px 20px;font-size:.85em;color:#666}.bot{height:14px;background:var(--a)}
+@media(max-width:1000px){.app{display:block}.side{position:static;height:auto}}
+@media print{@page{size:A4;margin:0}body{background:#fff}header.top,.side,.mbar{display:none!important}.app{display:block}.main{padding:0}.paper{box-shadow:none;zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.modal{position:static;background:none;display:none}.modal.open{display:block}.mbody{padding:0;overflow:visible}body.pm .app{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><b>📄 CV Generator</b><span><button class="sec" id="reset">Reset</button> <button class="sec" id="prev">👁 Preview</button> <button class="pri" id="print">Download PDF</button></span></header>
+<div class="app">
+<div class="side" id="side">
+<details class="g" open><summary>1 · Format</summary><div><div class="fmts" id="fmts"></div><button class="sec" id="addfmt">+ Add format</button><div id="fform" style="display:none" class="card"></div></div></details>
+<details class="g"><summary>2 · Design settings</summary><div id="design"></div></details>
+<details class="g" open><summary>3 · Personal details</summary><div><label>Photo (auto-cropped to passport portrait)</label><div class="row"><div id="pphoto"></div><div><input type="file" id="photo" accept="image/*"><button class="del" id="nophoto">Remove photo</button></div></div><div class="r2" id="pf"></div><label>Executive summary</label><textarea data-k="sum" style="min-height:110px"></textarea>
+<details class="m" open><summary>Optional personal fields</summary><div class="r2" id="of"></div></details></div></details>
+<details class="g" open><summary>4 · Employment</summary><div><div id="jobs"></div><button class="sec" data-add="jobs">+ Add more employment</button></div></details>
+<details class="g" open><summary>5 · Education</summary><div><div id="edus"></div><button class="sec" data-add="edus">+ Add more education</button></div></details>
+<details class="g" open><summary>6 · More sections</summary><div id="more"></div></details>
+<details class="g" open><summary>7 · Languages</summary><div><label>CV language — full CV changes automatically</label><select data-k="cvLang"></select><small style="color:#6b7783">Headings, labels, months, ages, language names AND all the text you typed change to this language automatically. </small>
+<label>Language of the text you typed</label><select data-k="srcLang"></select>
+<label><input type="checkbox" data-k="txOn"> Show translated text on the CV</label>
+<div class="row" style="margin-top:6px"><button class="pri" id="txbtn">🌐 Translate all my text</button><button class="del" id="txclr">Clear translations</button></div><div id="txst" style="font-size:12px;color:#4f46e5;margin:4px 0"></div>
+<small style="color:#6b7783">Changing the CV language translates the whole CV automatically — headings and your typed text (headline, summary, job titles, descriptions, skills, hobbies, city/country, etc.). Names, email, phone, website and employer/school names stay as typed. It uses your browser’s built-in translator if available, otherwise an online translation service, so you need internet the first time each text is translated. Review the result in Preview.</small><label>Language level display</label><select data-k="lgStyle"><option value="dots">Dots</option><option value="text">Text (Native, Fluent…)</option><option value="both">Text + dots</option></select><div id="langs"></div><button class="sec" data-add="langs">+ Add language</button></div></details>
+</div>
+<div class="main"><div class="pwrap"><div id="paper" class="paper"></div></div></div>
+</div>
+<div class="modal" id="modal"><div class="mbar"><b>Preview — check your CV before downloading</b><span><button class="sec" id="mclose">← Back to editing</button> <button class="pri" id="mprint">Download PDF</button></span></div><div class="mbody"><div class="pwrap"><div id="pv" class="paper"></div></div></div></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T=[
+{n:'001',a:'#303846',hb:'#303846',hf:'#fff',sb:'#fff',sf:'#222',head:'band',side:'r',hs:'line',ph:'h'},
+{n:'002',a:'#3e94e0',hb:'#f5f5f5',hf:'#3e94e0',sb:'#fff',sf:'#222',head:'band',side:'n',hs:'line',ph:'h',rt:1,dl:1},
+{n:'003',a:'#8fc5c5',hb:'#8fc5c5',hf:'#fff',sb:'#232a36',sf:'#fff',head:'band',side:'l',hs:'line',ph:'h',up:1},
+{n:'004',a:'#355c93',hb:'#fff',hf:'#222',sb:'#355c93',sf:'#fff',head:'none',side:'l',hs:'line',ph:'s'},
+{n:'005',a:'#9f3a2d',hb:'#fff',hf:'#222',sb:'#9f3a2d',sf:'#fff',head:'none',side:'l',hs:'pl',ph:'s'},
+{n:'006',a:'#777777',hb:'#fff',hf:'#222',sb:'#fff',sf:'#222',head:'cv',side:'n',hs:'bar',ph:'c',dl:1},
+{n:'007',a:'#6aa889',hb:'#fff',hf:'#222',sb:'#6aa889',sf:'#fff',head:'none',side:'l',hs:'pl',ph:'s',dl:1},
+{n:'008',a:'#2c6ba3',hb:'#fff',hf:'#222',sb:'#eef3f8',sf:'#222',head:'none',side:'l',hs:'pl',ph:'s',nm:'m',bot:1},
+{n:'009',a:'#b03a48',hb:'#fff',hf:'#222',sb:'#fcebed',sf:'#222',head:'none',side:'l',hs:'pl',ph:'s'},
+{n:'010',a:'#000000',hb:'#fff',hf:'#000000',sb:'#fff',sf:'#222',head:'name',side:'n',hs:'blk',ph:'h',rt:1},
+{n:'011',a:'#000000',hb:'#fff',hf:'#222',sb:'#fff',sf:'#222',head:'cv',side:'n',hs:'pl',ph:'c',dl:1},
+{n:'012',label:'Classic',a:'#1f4e5f',hb:'#1f4e5f',hf:'#fff',sb:'#f1f5f6',sf:'#222',head:'band',side:'l',hs:'line',ph:'h'}];
+const FONTS={'Arial':'Arial,Helvetica,sans-serif','Calibri':'Calibri,Carlito,sans-serif','Verdana':'Verdana,sans-serif','Trebuchet MS':'"Trebuchet MS",sans-serif','Tahoma':'Tahoma,sans-serif','Segoe UI':'"Segoe UI",sans-serif','Georgia':'Georgia,serif','Times New Roman':'"Times New Roman",serif','Garamond':'Garamond,Georgia,serif','Courier New':'"Courier New",monospace','Noto Sans Sinhala':'"Noto Sans Sinhala","Iskoola Pota",sans-serif'};
+const COLORS=['','#303846','#355c93','#2c6ba3','#3e94e0','#4f9a79','#1f4e5f','#9f3a2d','#b03a48','#7a3fa0','#d97706','#000000'];
+const PF=[['first','First name'],['mid','Middle name'],['last','Last name'],['role','Desired job position (headline)'],['email','Email address'],['phone','Phone number'],['addr','Address'],['post','Post code'],['city','City'],['country','Country']];
+const OF=[['pob','Place of birth'],['lic','Driving licence'],['nat','Nationality'],['marital','Marital status'],['web','Website'],['linked','LinkedIn'],['customL','Custom field name'],['customV','Custom field value']];
+const SH=[['skills','Skills'],['expertise','Expertise'],['hobbies','Hobbies'],['sports','Sports']];
+const LG=[['quals','Additional qualifications'],['profile','Profile (personal profile)'],['courses','Courses'],['intern','Internships'],['extra','Extracurricular activities'],['refs','References'],['certs','Certificates'],['ach','Achievements']];
+const DEF={first:'Josephine',mid:'',last:'Fournier',role:'Communications Manager',email:'j.fournier@mail.com',phone:'0610012035',addr:'78, Rue de Bois Sacré',post:'13007',city:'Marseille',country:'France',linked:'fr.linkedin.com/in/josephinefournier',
+sum:'I have worked for 9 years as a business-to-business account manager, with a strong interest in brand communication and international markets. I am looking to take on new responsibilities in a growing company.',
+jobs:[{t:'Account Manager',o:'Agency Hopscotch',c:'Montpellier',s:'2013-02',e:'2020-05',d:'Managed a portfolio of B2B French and international clients\nImproved brand development and partnership processes\nProduced analytical reports for the international team'},{t:'Sales Assistant',o:'Nouvelle',c:'Marseille',s:'2011-04',e:'2013-06',d:'Handled the B2B client portfolio\nSupported product presentations and campaigns'}],
+edus:[{t:'Communications Manager Diploma',o:'EFAP',c:'Montpellier',s:'2006-09',e:'2009-06',d:'Communications diploma, graduated June 2009.'}],
+langs:[{c:'fr',n:'',l:5},{c:'es',n:'',l:4},{c:'en',n:'',l:3}],cvLang:'en',lgStyle:'dots',showTitle:true,srcLang:'en',txOn:true,txOK:false,txc:{},skills:'Autonomy\nListening skills\nResponsiveness\nOrganisation',expertise:'',dob:'',sigImg:'',hobbies:'Cinema\nCooking\nInterior decoration',
+fmt:'001',accent:'',font:'Arial',size:12,style:'normal',bold:true,custom:[],photo:''};
+const LC=['en','si','ta','hi','fr','de','es','it','pt','ru','nl','zh','ja','ko','th','ar','tr'];
+const LX=['bn','ur','pa','mr','te','kn','ml','gu','ne','id','ms','vi','fil','my','km','fa','he','el','pl','cs','sk','hu','ro','bg','uk','sv','no','da','fi','is','sw','af','ca','hr','sr','sl','lt','lv','et','ka','hy','kk','uz','mn','la','ga','cy'];
+const LOC={en:'en-GB',si:'si-LK',ta:'ta-LK',hi:'hi-IN',fr:'fr-FR',de:'de-DE',es:'es-ES',it:'it-IT',pt:'pt-PT',ru:'ru-RU',nl:'nl-NL',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH-u-ca-gregory',ar:'ar-u-ca-gregory-nu-latn',tr:'tr-TR'};
+const CVL=[['en','English (original)'],['si','Sinhala – සිංහල'],['ta','Tamil – தமிழ்'],['hi','Hindi – हिन्दी'],['fr','French – Français'],['de','German – Deutsch'],['es','Spanish – Español'],['it','Italian – Italiano'],['pt','Portuguese – Português'],['ru','Russian – Русский'],['nl','Dutch – Nederlands'],['zh','Chinese – 中文'],['ja','Japanese – 日本語'],['ko','Korean – 한국어'],['th','Thai – ไทย'],['ar','Arabic – العربية'],['tr','Turkish – Türkçe']];
+const LV={5:'Native',4:'Fluent',3:'Advanced',2:'Intermediate',1:'Basic'};
+const K='Resume|Profile|Employment|Education|Skills|Expertise|Hobbies|Sports|Languages|Personal details|Date of birth|Age|Gender|Place of birth|Driving licence|Nationality|Marital status|Name|Position|Email|Phone|Address|Website|Additional qualifications|Personal profile|Courses|Internships|Extracurricular activities|Certificates|Achievements|References|Present|years|Male|Female|Other|Native|Fluent|Advanced|Intermediate|Basic|LinkedIn|Custom'.split('|');
+const RAW={
+fr:'Résumé|Profil|Expérience professionnelle|Formation|Compétences|Expertise|Loisirs|Sports|Langues|Informations personnelles|Date de naissance|Âge|Sexe|Lieu de naissance|Permis de conduire|Nationalité|Situation familiale|Nom|Poste|E-mail|Téléphone|Adresse|Site web|Qualifications complémentaires|Profil personnel|Cours|Stages|Activités extrascolaires|Certificats|Réalisations|Références|Présent|ans|Homme|Femme|Autre|Langue maternelle|Courant|Avancé|Intermédiaire|Notions',
+de:'Lebenslauf|Profil|Berufserfahrung|Ausbildung|Fähigkeiten|Expertise|Hobbys|Sport|Sprachen|Persönliche Daten|Geburtsdatum|Alter|Geschlecht|Geburtsort|Führerschein|Staatsangehörigkeit|Familienstand|Name|Position|E-Mail|Telefon|Adresse|Webseite|Zusatzqualifikationen|Persönliches Profil|Kurse|Praktika|Außerschulische Aktivitäten|Zertifikate|Erfolge|Referenzen|Heute|Jahre|Männlich|Weiblich|Divers|Muttersprache|Fließend|Fortgeschritten|Mittel|Grundkenntnisse',
+es:'Currículum|Perfil|Experiencia laboral|Educación|Habilidades|Especialización|Aficiones|Deportes|Idiomas|Datos personales|Fecha de nacimiento|Edad|Género|Lugar de nacimiento|Carné de conducir|Nacionalidad|Estado civil|Nombre|Puesto|Correo electrónico|Teléfono|Dirección|Sitio web|Formación adicional|Perfil personal|Cursos|Prácticas|Actividades extracurriculares|Certificados|Logros|Referencias|Actualidad|años|Hombre|Mujer|Otro|Nativo|Fluido|Avanzado|Intermedio|Básico',
+zh:'简历|个人简介|工作经历|教育背景|技能|专长|兴趣爱好|体育运动|语言|个人信息|出生日期|年龄|性别|出生地|驾驶执照|国籍|婚姻状况|姓名|职位|电子邮箱|电话|地址|网站|附加资格|个人概况|课程|实习经历|课外活动|证书|成就|推荐人|至今|岁|男|女|其他|母语|流利|熟练|中级|基础',
+ja:'履歴書|プロフィール|職歴|学歴|スキル|専門分野|趣味|スポーツ|言語|個人情報|生年月日|年齢|性別|出生地|運転免許|国籍|婚姻状況|氏名|役職|メールアドレス|電話番号|住所|ウェブサイト|その他の資格|自己紹介|講座|インターンシップ|課外活動|資格・証明書|実績|推薦者|現在|歳|男性|女性|その他|ネイティブ|流暢|上級|中級|初級',
+ko:'이력서|프로필|경력|학력|기술|전문 분야|취미|스포츠|언어|인적 사항|생년월일|나이|성별|출생지|운전면허|국적|결혼 여부|이름|직책|이메일|전화번호|주소|웹사이트|추가 자격|자기소개|교육 과정|인턴십|교외 활동|자격증|성과|추천인|현재|세|남성|여성|기타|원어민|유창함|상급|중급|초급',
+si:'ජීව දත්ත|පැතිකඩ|රැකියා පළපුරුද්ද|අධ්‍යාපනය|කුසලතා|විශේෂඥතාව|විනෝදාංශ|ක්‍රීඩා|භාෂා|පුද්ගලික තොරතුරු|උපන් දිනය|වයස|ලිංගභේදය|උපන් ස්ථානය|රියදුරු බලපත්‍රය|ජාතිකත්වය|විවාහක තත්ත්වය|නම|තනතුර|විද්‍යුත් තැපෑල|දුරකථන|ලිපිනය|වෙබ් අඩවිය|අමතර සුදුසුකම්|පුද්ගලික පැතිකඩ|පාඨමාලා|සේවා පුහුණුව|විෂය බාහිර ක්‍රියාකාරකම්|සහතික|ජයග්‍රහණ|නිර්දේශක|වර්තමානය|අවුරුදු|පුරුෂ|ස්ත්‍රී|වෙනත්|මව් භාෂාව|චතුර|උසස්|මධ්‍යම|මූලික',
+ta:'சுயவிவரக் குறிப்பு|சுயவிவரம்|பணி அனுபவம்|கல்வி|திறன்கள்|நிபுணத்துவம்|பொழுதுபோக்குகள்|விளையாட்டு|மொழிகள்|தனிப்பட்ட விவரங்கள்|பிறந்த தேதி|வயது|பாலினம்|பிறந்த இடம்|ஓட்டுநர் உரிமம்|குடியுரிமை|திருமண நிலை|பெயர்|பதவி|மின்னஞ்சல்|தொலைபேசி|முகவரி|இணையதளம்|கூடுதல் தகுதிகள்|தனிப்பட்ட சுயவிவரம்|பாடநெறிகள்|பயிற்சிகள்|பாடநெறி சாரா செயல்பாடுகள்|சான்றிதழ்கள்|சாதனைகள்|பரிந்துரையாளர்கள்|தற்போது|ஆண்டுகள்|ஆண்|பெண்|மற்றவை|தாய்மொழி|சரளம்|மேம்பட்ட|இடைநிலை|அடிப்படை',
+ru:'Резюме|Профиль|Опыт работы|Образование|Навыки|Экспертиза|Хобби|Спорт|Языки|Личные данные|Дата рождения|Возраст|Пол|Место рождения|Водительские права|Гражданство|Семейное положение|Имя|Должность|Эл. почта|Телефон|Адрес|Веб-сайт|Дополнительные квалификации|О себе|Курсы|Стажировки|Внеучебная деятельность|Сертификаты|Достижения|Рекомендации|По настоящее время|лет|Мужской|Женский|Другое|Родной|Свободно|Продвинутый|Средний|Базовый',
+th:'เรซูเม่|ประวัติโดยย่อ|ประสบการณ์ทำงาน|การศึกษา|ทักษะ|ความเชี่ยวชาญ|งานอดิเรก|กีฬา|ภาษา|ข้อมูลส่วนตัว|วันเกิด|อายุ|เพศ|สถานที่เกิด|ใบอนุญาตขับขี่|สัญชาติ|สถานภาพสมรส|ชื่อ|ตำแหน่ง|อีเมล|โทรศัพท์|ที่อยู่|เว็บไซต์|คุณสมบัติเพิ่มเติม|ประวัติส่วนตัว|หลักสูตร|การฝึกงาน|กิจกรรมนอกหลักสูตร|ใบรับรอง|ผลงานและความสำเร็จ|ผู้รับรอง|ปัจจุบัน|ปี|ชาย|หญิง|อื่น ๆ|ภาษาแม่|คล่องแคล่ว|ระดับสูง|ระดับกลาง|พื้นฐาน',
+hi:'रिज़्यूमे|प्रोफ़ाइल|कार्य अनुभव|शिक्षा|कौशल|विशेषज्ञता|शौक|खेल|भाषाएँ|व्यक्तिगत विवरण|जन्म तिथि|आयु|लिंग|जन्म स्थान|ड्राइविंग लाइसेंस|राष्ट्रीयता|वैवाहिक स्थिति|नाम|पद|ईमेल|फ़ोन|पता|वेबसाइट|अतिरिक्त योग्यताएँ|व्यक्तिगत प्रोफ़ाइल|पाठ्यक्रम|इंटर्नशिप|पाठ्येतर गतिविधियाँ|प्रमाणपत्र|उपलब्धियाँ|संदर्भ|वर्तमान|वर्ष|पुरुष|महिला|अन्य|मातृभाषा|धाराप्रवाह|उन्नत|मध्यम|प्रारंभिक',
+it:'Curriculum|Profilo|Esperienza lavorativa|Istruzione|Competenze|Specializzazione|Hobby|Sport|Lingue|Dati personali|Data di nascita|Età|Sesso|Luogo di nascita|Patente di guida|Nazionalità|Stato civile|Nome|Posizione|E-mail|Telefono|Indirizzo|Sito web|Qualifiche aggiuntive|Profilo personale|Corsi|Tirocini|Attività extracurricolari|Certificati|Risultati|Referenze|Presente|anni|Uomo|Donna|Altro|Madrelingua|Fluente|Avanzato|Intermedio|Base',
+pt:'Currículo|Perfil|Experiência profissional|Formação|Competências|Especialização|Passatempos|Desportos|Idiomas|Dados pessoais|Data de nascimento|Idade|Género|Local de nascimento|Carta de condução|Nacionalidade|Estado civil|Nome|Cargo|E-mail|Telefone|Morada|Website|Qualificações adicionais|Perfil pessoal|Cursos|Estágios|Atividades extracurriculares|Certificados|Conquistas|Referências|Atual|anos|Masculino|Feminino|Outro|Nativo|Fluente|Avançado|Intermédio|Básico',
+nl:"Curriculum vitae|Profiel|Werkervaring|Opleiding|Vaardigheden|Expertise|Hobby's|Sport|Talen|Persoonlijke gegevens|Geboortedatum|Leeftijd|Geslacht|Geboorteplaats|Rijbewijs|Nationaliteit|Burgerlijke staat|Naam|Functie|E-mail|Telefoon|Adres|Website|Aanvullende kwalificaties|Persoonlijk profiel|Cursussen|Stages|Buitenschoolse activiteiten|Certificaten|Prestaties|Referenties|Heden|jaar|Man|Vrouw|Anders|Moedertaal|Vloeiend|Gevorderd|Gemiddeld|Basis",
+ar:'السيرة الذاتية|الملف الشخصي|الخبرة العملية|التعليم|المهارات|الخبرة المتخصصة|الهوايات|الرياضة|اللغات|البيانات الشخصية|تاريخ الميلاد|العمر|الجنس|مكان الميلاد|رخصة القيادة|الجنسية|الحالة الاجتماعية|الاسم|المنصب|البريد الإلكتروني|الهاتف|العنوان|الموقع الإلكتروني|مؤهلات إضافية|نبذة شخصية|الدورات|التدريب العملي|الأنشطة اللامنهجية|الشهادات|الإنجازات|المراجع|حتى الآن|سنة|ذكر|أنثى|آخر|اللغة الأم|بطلاقة|متقدم|متوسط|مبتدئ',
+tr:'Özgeçmiş|Profil|İş Deneyimi|Eğitim|Beceriler|Uzmanlık|Hobiler|Spor|Diller|Kişisel Bilgiler|Doğum Tarihi|Yaş|Cinsiyet|Doğum Yeri|Ehliyet|Uyruk|Medeni Durum|Ad|Pozisyon|E-posta|Telefon|Adres|Web Sitesi|Ek Nitelikler|Kişisel Profil|Kurslar|Stajlar|Ders Dışı Etkinlikler|Sertifikalar|Başarılar|Referanslar|Devam ediyor|yaş|Erkek|Kadın|Diğer|Ana dil|Akıcı|İleri|Orta|Temel'};
+const TR={};Object.keys(RAW).forEach(k=>TR[k]=RAW[k].split('|'));
+let D;try{D=Object.assign(JSON.parse(JSON.stringify(DEF)),JSON.parse(localStorage.getItem('cvgen2')))}catch(e){D=JSON.parse(JSON.stringify(DEF))}
+if(D.qualities!==undefined){D.skills=[D.skills,D.qualities].filter(Boolean).join('\n');delete D.qualities}
+const lname=(c,loc)=>{try{const r=new Intl.DisplayNames([loc||'en'],{type:'language'}).of(c);return r.charAt(0).toLocaleUpperCase(loc||'en')+r.slice(1)}catch(e){return c}};
+D.langs=D.langs.map(l=>l.c!==undefined?l:Object.assign({},l,{c:LC.concat(LX).find(c=>lname(c,'en').toLowerCase()===String(l.n).trim().toLowerCase())||''}));
+const UT=s=>{if(!s||!D.txOn||D.cvLang===D.srcLang)return s;const c=((D.txc||{})[D.srcLang+'>'+D.cvLang]||{})[String(s).trim()];return c||s};
+const tr=s=>{const i=K.indexOf(s),t=TR[D.cvLang];if(t&&t[i])return t[i];const c=((D.txc||{})['en>'+D.cvLang]||{})[s];return c||s};
+const save=()=>{try{localStorage.setItem('cvgen2',JSON.stringify(D))}catch(e){}};
+const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
+const L=s=>lines(s).map(UT);
+const field=(k,l)=>`<div><label>${l}</label><input data-k="${k}"></div>`;
+const CVALL=[...CVL,...LX.map(c=>[c,lname(c,'en')+' – '+lname(c,c)])];
+$('select[data-k=cvLang]').innerHTML=CVALL.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+$('select[data-k=srcLang]').innerHTML=CVALL.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+$('#pf').innerHTML=PF.map(f=>field(...f)).join('')+`<div><label>Date of birth</label><input type="date" data-k="dob"></div><div><label>Age (automatic)</label><input id="age" readonly></div><div><label>Gender</label><select data-k="gender"><option value="">—</option><option>Male</option><option>Female</option><option>Other</option></select></div>`;$('#of').innerHTML=OF.map(f=>field(...f)).join('');
+$('#more').innerHTML=[...SH,...LG].map(([k,l])=>`<details class="m"><summary>${l}</summary><textarea data-k="${k}" placeholder="One item per line"></textarea></details>`).join('')+
+`<details class="m"><summary>Custom section</summary><label>Section title</label><input data-k="cTitle"><label>Content (one item per line)</label><textarea data-k="cText"></textarea></details>
+<details class="m"><summary>Signature</summary><label>Digital signature (upload image, PNG with transparent background works best)</label><input type="file" id="sigfile" accept="image/*"><div id="sigprev"></div><button class="del" id="nosig">Remove signature image</button><label>Place &amp; date</label><input data-k="sigP"><label>Typed name (optional)</label><input data-k="sigN"></details>
+<details class="m"><summary>Footer</summary><textarea data-k="footer" placeholder="Footer text shown at bottom of the CV"></textarea></details>`;
+$('#design').innerHTML=`<label>Font</label><select data-k="font">${Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')}</select>
+<div class="r2"><div><label>Font size: <span id="szv"></span>px</label><input type="range" min="9" max="15" step=".5" data-k="size"></div><div><label>Font style</label><select data-k="style"><option value="normal">Normal</option><option value="italic">Italic</option></select></div></div>
+<label><input type="checkbox" data-k="bold"> Bold headlines</label><label><input type="checkbox" data-k="showTitle"> Show “RESUME” headline at the top</label>
+<label>Accent colour</label><div class="row"><input type="color" id="acol"><button class="sec" id="areset">Use template colour</button></div><div class="sw">${COLORS.slice(1).map(c=>`<span style="background:${c}" data-c="${c}"></span>`).join('')}</div>`;
+function bind(){$$('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!D[k];else el.value=D[k]==null?'':D[k];
+el.oninput=()=>{D[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;draw();scheduleTx()}})}
+// formats
+const all=()=>[...T,...D.custom];
+function fmts(){$('#fmts').innerHTML=all().map(t=>`<div class="fmt" data-n="${t.n}">${`<div class="cth ${t.side} hd-${t.head}" style="--a:${t.a};--sb:${t.sb};--hb:${t.hb}"><i></i><b></b></div>`}${E(t.label||'Format '+t.n)}${t.n[0]==='c'?'<span class="x" data-del="'+t.n+'">×</span>':''}</div>`).join('');
+$$('.fmt').forEach(f=>f.onclick=e=>{if(e.target.dataset.del){D.custom=D.custom.filter(c=>c.n!==e.target.dataset.del);if(D.fmt===e.target.dataset.del)D.fmt='001';fmts();draw();return}D.fmt=f.dataset.n;draw()})}
+$('#addfmt').onclick=()=>{const f=$('#fform');f.style.display=f.style.display==='none'?'block':'none';f.innerHTML=`<label>Format name</label><input id="fn" value="My format">
+<div class="r2"><div><label>Sidebar</label><select id="fs"><option value="l">Left</option><option value="r">Right</option><option value="n">None</option></select></div><div><label>Header</label><select id="fh"><option value="band">Colour band</option><option value="name">Big name</option><option value="cv">"CV" title + table</option><option value="none">None (name in sidebar)</option></select></div>
+<div><label>Headings</label><select id="fhs"><option value="line">Underline</option><option value="bar">Filled bar</option><option value="blk">Black block</option><option value="pl">Plain</option></select></div><div><label>Dates</label><select id="fd"><option value="">Right side</option><option value="1">Left column</option></select></div>
+<div><label>Accent / header</label><input type="color" id="fa" value="#355c93"></div><div><label>Sidebar colour</label><input type="color" id="fb" value="#355c93"></div></div>
+<label>Sidebar text</label><select id="ft"><option value="#fff">White</option><option value="#222">Dark</option></select><div class="bar"><button class="pri" id="fsave">Save format</button></div>`;
+$('#fsave').onclick=()=>{let side=$('#fs').value,head=$('#fh').value;if(side==='n'&&head==='none')head='band';if(side!=='n'&&head==='cv')head='band';const a=$('#fa').value,id='c'+Date.now();
+D.custom.push({n:id,label:$('#fn').value||'Custom',a,hb:a,hf:'#fff',sb:side==='n'?'#fff':$('#fb').value,sf:$('#ft').value,head,side,hs:$('#fhs').value,ph:head==='none'?'s':'h',dl:$('#fd').value?1:0});D.fmt=id;f.style.display='none';fmts();draw()}};
+// photo
+$('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const W=350,H=450,r=W/H;let sw=img.width,sh=sw/r;if(sh>img.height){sh=img.height;sw=sh*r}
+const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(img,(img.width-sw)/2,Math.max(0,(img.height-sh)*.2),sw,sh,0,0,W,H);D.photo=c.toDataURL('image/jpeg',.85);draw()};img.src=URL.createObjectURL(f)};
+$('#sigfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const k=Math.min(1,400/img.width),c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);D.sigImg=c.toDataURL('image/png');draw()};img.src=URL.createObjectURL(f)};
+$('#nosig').onclick=()=>{D.sigImg='';$('#sigfile').value='';draw()};
+$('#nophoto').onclick=()=>{D.photo='';$('#photo').value='';draw()};
+// lists
+const LS={jobs:['Position','Employer','City'],edus:['Degree / course','School','City']};
+const lopt=(c,sel)=>`<option value="${c}" ${sel===c?'selected':''}>${lname(c,'en')}</option>`;
+function lists(){['jobs','edus'].forEach(k=>$('#'+k).innerHTML=D[k].map((j,i)=>`<div class="card ${j.dn?'dn':''}"><b>${E(j.t||'(untitled)')}</b> <small style="color:#888">${E(j.o)}</small><div class="f">
+<label>${LS[k][0]}</label><input data-k="${k}" data-i="${i}" data-f="t" value="${E(j.t)}"><div class="r2"><div><label>${LS[k][1]}</label><input data-k="${k}" data-i="${i}" data-f="o" value="${E(j.o)}"></div><div><label>${LS[k][2]}</label><input data-k="${k}" data-i="${i}" data-f="c" value="${E(j.c)}"></div>
+<div><label>Start (month &amp; year)</label><input type="month" data-k="${k}" data-i="${i}" data-f="s" value="${E(j.s)}"></div><div><label>End (month &amp; year)</label><input type="month" data-k="${k}" data-i="${i}" data-f="e" value="${E(j.e)}"></div></div>
+<label><input type="checkbox" data-k="${k}" data-i="${i}" data-f="p" ${j.p?'checked':''}> Present</label><label>Description (one point per line)</label><textarea data-k="${k}" data-i="${i}" data-f="d">${E(j.d)}</textarea></div>
+<div class="bar"><button class="del" data-rm="${k}" data-i="${i}">Delete</button><button class="sec" data-dn="${k}" data-i="${i}">${j.dn?'Edit':'Done'}</button></div></div>`).join(''));
+$('#langs').innerHTML=D.langs.map((l,i)=>`<div class="card"><div class="row"><select style="flex:1" data-k="langs" data-i="${i}" data-f="c"><optgroup label="Main languages">${LC.map(c=>lopt(c,l.c)).join('')}</optgroup><optgroup label="More languages">${LX.map(c=>lopt(c,l.c)).join('')}</optgroup><option value="" ${l.c?'':'selected'}>Other… (type name)</option></select><select style="width:auto" data-k="langs" data-i="${i}" data-f="l">${[5,4,3,2,1].map(n=>`<option value="${n}" ${+l.l===n?'selected':''}>${LV[n]}</option>`).join('')}</select><button class="del" data-rm="langs" data-i="${i}">Delete</button></div>${l.c?'':`<input data-k="langs" data-i="${i}" data-f="n" placeholder="Language name" value="${E(l.n)}">`}</div>`).join('');
+$$('[data-f]').forEach(el=>el.oninput=el.onchange=()=>{const o=D[el.dataset.k][el.dataset.i];o[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;if(el.dataset.f==='c'&&el.tagName==='SELECT')lists();draw();scheduleTx()});
+$$('[data-rm]').forEach(b=>b.onclick=()=>{D[b.dataset.rm].splice(b.dataset.i,1);lists();draw()});
+$$('[data-dn]').forEach(b=>b.onclick=()=>{const o=D[b.dataset.dn][b.dataset.i];o.dn=!o.dn;lists();save()})}
+$$('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;D[k].push(k==='langs'?{c:'en',n:'',l:3}:{t:'',o:'',c:'',s:'',e:'',p:false,d:''});lists();draw()});
+$('#acol').oninput=e=>{D.accent=e.target.value;draw()};$('#areset').onclick=()=>{D.accent='';draw()};$$('[data-c]').forEach(s=>s.onclick=()=>{D.accent=s.dataset.c;draw()});
+$('#reset').onclick=()=>{if(confirm('Reset everything to the sample CV?')){D=JSON.parse(JSON.stringify(DEF));bind();fmts();lists();draw()}};
+$('#print').onclick=$('#mprint').onclick=()=>{$('body').classList.toggle('pm',$('#modal').classList.contains('open'));print()};
+$('#prev').onclick=()=>{$('#modal').classList.add('open');fit()};$('#mclose').onclick=()=>$('#modal').classList.remove('open');
+// render
+const MN='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+const fd=s=>{if(!s)return'';const[y,m]=s.split('-');if(D.cvLang==='en'||!(LOC[D.cvLang]||D.cvLang))return(MN[+m-1]||'')+' '+y;try{return new Date(y,m-1,1).toLocaleDateString((LOC[D.cvLang]||D.cvLang),{month:'short',year:'numeric'})}catch(e){return m+'/'+y}};
+function build(){
+const t=all().find(x=>x.n===D.fmt)||T[0];D.fmt=t.n;
+const A=D.accent||t.a,hb=t.hb===t.a?A:t.hb,hf=t.hf===t.a?A:t.hf,sb=t.sb===t.a?A:t.sb;
+let head0=t.head;if(t.side==='n'&&head0==='none')head0='band';
+const name=[D.first,D.mid,D.last].filter(Boolean).join(' ')||'Your Name';const ini=((D.first||'?')[0]+(D.last||'')[0]).toUpperCase();
+const ph=c=>D.photo?`<img class="ph ${c||''}" src="${D.photo}" alt="">`:`<div class="ph ${c||''}">${E(ini)}</div>`;
+const addrL=[D.addr,[D.post,UT(D.city)].filter(Boolean).join(' '),UT(D.country)].filter(Boolean).join(', ');
+const basic=[D.email,D.phone,addrL,D.web,D.linked].filter(Boolean);
+let dobT='',age='',ageN='';if(D.dob){const[y,m,d]=D.dob.split('-').map(Number),b=new Date(y,m-1,d),n=new Date();if(!isNaN(b)){dobT=(D.cvLang==='en'||!(LOC[D.cvLang]||D.cvLang))?d+' '+MN[m-1]+' '+y:b.toLocaleDateString((LOC[D.cvLang]||D.cvLang),{day:'numeric',month:'long',year:'numeric'});let a=n.getFullYear()-y;if(n<new Date(n.getFullYear(),m-1,d))a--;if(a>=0){ageN=a;age=a+' '+tr('years')}}}
+const ageEl=$('#age');if(ageEl)ageEl.value=ageN!==''?ageN+' years':'';
+const extra=[['Date of birth',dobT],['Age',age],['Gender',D.gender?tr(D.gender):''],['Place of birth',UT(D.pob)],['Driving licence',UT(D.lic)],['Nationality',UT(D.nat)],['Marital status',UT(D.marital)],[UT(D.customL),UT(D.customV)]].filter(r=>r[0]&&r[1]);
+const tbl=rows=>`<table class="pd">${rows.map(r=>`<tr><td>${E(tr(r[0]))}</td><td>${E(r[1])}</td></tr>`).join('')}</table>`;
+const dts=j=>[fd(j.s),j.p?tr('Present'):fd(j.e)].filter(Boolean).join(' – ');
+const ent=a=>a.filter(j=>j.t||j.o).map(j=>`<div class="en"><div class="tt"><b>${E(UT(j.t))}</b>${(j.o||j.c)?`<span class="og">${E([j.o,UT(j.c)].filter(Boolean).join(', '))}</span>`:''}</div><div class="dt">${E(dts(j))}</div>${j.d?`<ul>${L(j.d).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}</div>`).join('');
+const tags=s=>L(s).length?`<div class="tags">${L(s).map(x=>`<span>${E(x)}</span>`).join('')}</div>`:'';
+const bl=s=>L(s).length?`<ul class="bl">${L(s).map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:'';
+const lvl=l=>{const n=Math.max(1,Math.min(5,+l.l||1)),dt='●'.repeat(n)+'○'.repeat(5-n),tx=tr(LV[n]);return D.lgStyle==='text'?E(tx):D.lgStyle==='both'?E(tx)+' <span class="dots">'+dt+'</span>':'<span class="dots">'+dt+'</span>'};
+const langs=D.langs.filter(l=>l.c||l.n).map(l=>`<div class="lg"><span>${E(l.c?lname(l.c,(LOC[D.cvLang]||D.cvLang)||D.cvLang||'en'):UT(l.n))}</span><span>${lvl(l)}</span></div>`).join('');
+const sec=(h,c)=>c?`<h3>${E(tr(h))}</h3>${c}`:'';
+const shortS=()=>SH.map(([k,l])=>sec(l,tags(D[k]))).join('')+sec('Languages',langs);
+const longS=()=>sec('Additional qualifications',bl(D.quals))+sec('Personal profile',bl(D.profile))+sec('Courses',bl(D.courses))+sec('Internships',bl(D.intern))+sec('Extracurricular activities',bl(D.extra))+sec('Certificates',bl(D.certs))+sec('Achievements',bl(D.ach))+sec('References',bl(D.refs))+sec(UT(D.cTitle)||'Custom',bl(D.cText));
+const sig=(D.sigN||D.sigP||D.sigImg)?`<div class="sig">${D.sigP?`<div>${E(UT(D.sigP))}</div>`:''}${D.sigImg?`<img class="simg" src="${D.sigImg}" alt="">`:''}<div class="sn">${E(D.sigN)}</div></div>`:'';
+let head='',aside='',main='';
+if(head0==='band')head=`<div class="hd ${t.rt?'rt':''}">${ph()}<div><h1>${E(t.up?name.toUpperCase():name)}</h1><div class="role">${E(UT(D.role))}</div><div class="ct">${basic.map(E).join(' · ')}</div></div></div>`;
+if(head0==='name')head=`<div class="hd rt" style="border-bottom:3px solid ${A};padding-bottom:14px"><div style="flex:1"><h1 style="text-transform:uppercase">${E(name)}</h1><div class="role">${E(UT(D.role))}</div><div class="ct" style="margin-top:12px">${basic.map(E).join('<br>')}</div></div>${ph()}</div>`;
+if(head0==='cv')head=`<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:6px 36px 0"><div style="flex:1">${sec('Personal details',tbl([['Name',name],['Position',UT(D.role)],['Email',D.email],['Phone',D.phone],['Address',addrL],['Website',D.web],['LinkedIn',D.linked],...extra].filter(r=>r[1])))}</div><div style="margin-left:16px;margin-top:30px">${ph()}</div></div>`;
+const pdMain=(t.side==='n'&&(head0==='band'||head0==='name'))?sec('Personal details',extra.length?tbl(extra):''):'';
+const core=sec('Profile',D.sum?`<div>${E(UT(D.sum))}</div>`:'')+sec('Employment',ent(D.jobs))+sec('Education',ent(D.edus));
+if(t.side!=='n'){
+ aside=(t.ph==='s'?ph():'')+((t.nm==='m'||head0!=='none')?'':`<h1>${E(name)}</h1><div class="role">${E(UT(D.role))}</div>`)+sec('Personal details',(head0==='none'?basic:[]).concat(extra.map(r=>tr(r[0])+': '+r[1])).map(c=>`<div class="ln">${E(c)}</div>`).join(''))+shortS();
+ main=(t.nm==='m'?`<h1 style="margin:0 0 4px;color:var(--a);font-size:2.2em">${E(name)}</h1><div class="role" style="margin-bottom:10px">${E(UT(D.role))}</div>`:'')+pdMain+core+longS()+sig;
+}else main=pdMain+core+shortS()+longS()+sig;
+const rt=D.showTitle?`<div class="rtitle">${E(tr('Resume').toLocaleUpperCase((LOC[D.cvLang]||D.cvLang)||'en'))}</div>`:'';
+const html=rt+head+`<div class="body ${t.side}">${t.side!=='n'?`<aside>${aside}</aside>`:''}<main>${main}</main></div>`+(D.footer?`<div class="ft">${E(UT(D.footer))}</div>`:'')+(t.bot?'<div class="bot"></div>':'');
+return{t,html,css:`--a:${A};--hb:${hb};--hf:${hf};--sb:${sb};--sf:${t.sf};font-family:${FONTS[D.font]||FONTS.Arial},'Noto Sans Sinhala','Iskoola Pota','Nirmala UI','Noto Sans Tamil','Microsoft YaHei','Noto Sans CJK SC','Yu Gothic','Malgun Gothic','Noto Sans Thai','Leelawadee UI','Noto Sans Devanagari','Noto Sans Arabic',sans-serif;font-size:${D.size}px;font-style:${D.style}`,cls:'paper h-'+t.hs+(t.dl?' dl':'')+(D.bold?'':' nb')}}
+function draw(){const r=build();save();
+$$('.fmt').forEach(f=>f.classList.toggle('on',f.dataset.n===r.t.n));$('#szv').textContent=D.size;$('#acol').value=D.accent||r.t.a;
+$('#sigprev').innerHTML=D.sigImg?`<img src="${D.sigImg}" style="max-height:50px;margin:6px 0">`:'';$('#pphoto').innerHTML=D.photo?`<img class="pp" src="${D.photo}">`:'<div class="pp"></div>';
+['#paper','#pv'].forEach(s=>{const p=$(s);p.className=r.cls;p.lang=D.cvLang||'en';p.dir=['ar','ur','fa','he'].includes(D.cvLang)?'rtl':'ltr';p.style.cssText=r.css;p.innerHTML=r.html});fit()}
+function fit(){const m=$('.main').clientWidth-40;$('#paper').style.zoom=Math.min(1,m/794);const v=$('.mbody').clientWidth-40;$('#pv').style.zoom=Math.min(1,v/794)}
+
+// ---- translate typed text
+const strs=()=>{const a=[D.role,D.sum,D.cTitle,D.customL,D.customV,D.footer,D.nat,D.marital,D.city,D.country,D.pob,D.lic,D.sigP];D.jobs.concat(D.edus).forEach(j=>{a.push(j.t,j.c);lines(j.d).forEach(x=>a.push(x))});D.langs.forEach(l=>{if(!l.c)a.push(l.n)});
+['skills','expertise','hobbies','sports','quals','profile','courses','intern','extra','refs','certs','ach','cText'].forEach(k=>lines(D[k]).forEach(x=>a.push(x)));return[...new Set(a.map(x=>String(x||'').trim()).filter(Boolean))]};
+const gc=c=>c==='zh'?'zh-CN':c==='fil'?'tl':c;let txBusy=false;
+async function engine(src,tgt){if('Translator' in self){try{const av=await Translator.availability({sourceLanguage:src,targetLanguage:tgt});if(av&&av!=='unavailable'){const t=await Translator.create({sourceLanguage:src,targetLanguage:tgt});return s=>t.translate(s)}}catch(e){}}return null}
+async function online(s,src,tgt){try{const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl='+gc(src)+'&tl='+gc(tgt)+'&q='+encodeURIComponent(s));if(r.ok){const j=await r.json(),o=j[0].map(x=>x[0]).join('');if(o)return o}}catch(e){}
+const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(s.slice(0,480))+'&langpair='+gc(src)+'|'+gc(tgt)),j=await r.json(),o=j.responseData&&j.responseData.translatedText;if(!o||/MYMEMORY WARNING/i.test(o))throw new Error('fail');return o}
+let txAgain=false,txTimer=null;
+function scheduleTx(){if(D.cvLang===D.srcLang&&TR[D.cvLang])return;clearTimeout(txTimer);txTimer=setTimeout(()=>translateAll(true),1400)}
+async function translateAll(auto){if(txBusy){txAgain=true;return}const src=D.srcLang,tgt=D.cvLang,st=$('#txst');
+if(tgt==='en'){if(!auto)st.textContent='CV language is English — nothing to translate.';return}
+D.txc=D.txc||{};const tasks=[];
+if(D.txOn&&tgt!==src){const key=src+'>'+tgt;D.txc[key]=D.txc[key]||{};strs().filter(x=>!D.txc[key][x]).forEach(x=>tasks.push({x,src,key}))}
+const hk='en>'+tgt;D.txc[hk]=D.txc[hk]||{};K.filter((h,i)=>!(TR[tgt]&&TR[tgt][i])&&!D.txc[hk][h]).forEach(h=>tasks.push({x:h,src:'en',key:hk}));
+if(!tasks.length){if(!auto)st.textContent='All your text is already translated.';return}
+txBusy=true;D.txOK=true;let done=0,fail=0,i=0;st.textContent='Translating full CV… 0/'+tasks.length;
+const engines={};const getEng=async a=>{if(!(a in engines))engines[a]=await engine(a,tgt);return engines[a]};
+const worker=async()=>{while(i<tasks.length){const t=tasks[i++];try{const eng=await getEng(t.src);D.txc[t.key][t.x]=eng?await eng(t.x):await online(t.x,t.src,tgt)}catch(e){fail++}done++;st.textContent='Translating full CV… '+done+'/'+tasks.length;draw()}};
+await Promise.all([worker(),worker(),worker()]);txBusy=false;
+st.textContent=fail?'Translated '+(tasks.length-fail)+' of '+tasks.length+'. '+fail+' failed — check your internet connection and press the button again.':'Done — full CV translated to '+lname(tgt,'en')+'.';draw();
+if(txAgain){txAgain=false;translateAll(true)}}
+$('#txbtn').onclick=translateAll;
+$('#txclr').onclick=()=>{D.txc={};$('#txst').textContent='Translations cleared.';draw()};
+$('select[data-k=cvLang]').addEventListener('change',()=>{$('#txst').textContent='';draw();translateAll(true)});
+$('select[data-k=srcLang]').addEventListener('change',()=>translateAll(true));
+$('input[data-k=txOn]').addEventListener('change',()=>{if(D.txOn)translateAll(true)});
+addEventListener('resize',fit);
+$$('details>summary').forEach(sm=>sm.addEventListener('click',e=>{e.preventDefault();const d=sm.parentElement;d.open=!d.open}));
+bind();fmts();lists();draw();setTimeout(()=>translateAll(true),600);
+</script>
+</body>
+</html>
