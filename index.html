@@ -56,8 +56,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sw button{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;padding:0}
 @media(max-width:1000px){.app{display:block}.side{position:static;height:auto;border-right:0}.main{padding:12px 6px}}
 @media(max-width:640px){header.top{padding:10px;flex-wrap:wrap;gap:8px}header.top button{padding:8px 10px}.r2{grid-template-columns:1fr}input,select,textarea{font-size:16px}.mbar{flex-wrap:wrap;gap:8px}.mbody{padding:12px 6px}}
-@media print{@page{size:A4;margin:0}html,body{background:#fff;height:auto}header.top,.side,.mbar{display:none!important}.app{display:block;min-height:0}.main{padding:0;overflow:visible}.pwrap{width:auto;margin:0}.paper{width:210mm;min-height:296mm;box-shadow:none;zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.en,table.pd tr,.sig,.lg{break-inside:avoid}h3{break-after:avoid;break-inside:avoid}
+@media print{@page{size:A4;margin:10mm}html,body{background:#fff;height:auto}header.top,.side,.mbar{display:none!important}.app{display:block;min-height:0}.main{padding:0;overflow:visible}.pwrap{width:auto;margin:0}.paper{width:210mm;min-height:0;box-shadow:none;zoom:.905!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+table.pd tr,.sig,.lg,.en li,.bl li{break-inside:avoid}.en{break-inside:auto}h3{break-after:avoid;break-inside:avoid}p,li{orphans:2;widows:2}
 .pguide,.pgbar{display:none!important}.modal{position:static;background:none;display:none}.modal.open{display:block}.mbody{padding:0;overflow:visible}body.pm .app{display:none}}
 </style>
 </head>
@@ -80,7 +80,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 </div>
 <div class="main"><div class="pgbar"><span class="pgbadge" id="pgcount2">📄 A4</span></div><div class="pwrap"><div id="paper" class="paper"></div><div id="guides"></div></div></div>
 </div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="CV preview"><div class="mbar"><b>Preview — check your CV before downloading</b> <span class="pgbadge" id="pgcount">📄 A4</span> <span class="printhint">PDF print: Paper <b>A4</b> · Margins <b>None</b> · Background graphics <b>ON</b></span><span><button type="button" class="sec" id="mclose">← Back to editing</button> <button type="button" class="pri" id="mprint">Download PDF</button></span></div><div class="mbody"><div class="pwrap"><div id="pv" class="paper"></div><div id="guidesPv"></div></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="CV preview"><div class="mbar"><b>Preview — check your CV before downloading</b> <span class="pgbadge" id="pgcount">📄 A4</span> <span class="printhint">PDF print: Paper <b>A4</b> · Margins <b>Default</b> (10mm gap auto, 4 sides) · Background graphics <b>ON</b></span><span><button type="button" class="sec" id="mclose">← Back to editing</button> <button type="button" class="pri" id="mprint">Download PDF</button></span></div><div class="mbody"><div class="pwrap"><div id="pv" class="paper"></div><div id="guidesPv"></div></div></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T=[
@@ -251,7 +251,7 @@ if(D.photo!==lastPhoto){lastPhoto=D.photo;$('#pphoto').innerHTML=D.photo?`<img c
 const targets=forcePv||$('#modal').classList.contains('open')?['#paper','#pv']:['#paper'];
 targets.forEach(s=>{const p=$(s);p.className=r.cls;p.lang=D.cvLang||'en';p.dir=['ar','ur','fa','he'].includes(D.cvLang)?'rtl':'ltr';p.style.cssText=r.css;p.innerHTML=r.html});fit();pageInfo()}
 function fit(){const m=$('.main').clientWidth-40;$('#paper').style.zoom=Math.max(.1,Math.min(1,m/794));const v=$('.mbody').clientWidth-40;$('#pv').style.zoom=Math.max(.1,Math.min(1,v/794))}
-const A4H=1123;/* A4 page height in px at paper width 794px = 210 x 297 mm */
+const A4H=1157;/* printable A4 height per page in preview px: 277mm inside 10mm margins, CV scaled .905 to fit */
 function pageInfo(){const p=$('#paper'),v=$('#pv');p.style.zoom=1;v.style.zoom=1;let h=p.scrollHeight;
 if(D.fit1&&h>A4H){let sc=Math.max(.6,(A4H-8)/h);[p,v].forEach(x=>x.style.fontSize=(D.size*sc)+'px');h=p.scrollHeight;
 if(h>A4H){sc=Math.max(.52,sc*(A4H-8)/h);[p,v].forEach(x=>x.style.fontSize=(D.size*sc)+'px');h=p.scrollHeight}}
@@ -261,7 +261,7 @@ $('#pgcount').textContent=label;
 $('#pgcount2').textContent=label+(pages>1?' — red line = new page starts':' — fits 1 A4 page ✓');
 fit();
 [[p,'#guides'],[v,'#guidesPv']].forEach(([el,sel])=>{const z=parseFloat(el.style.zoom)||1,g=$(sel);g.innerHTML='';
-for(let i=1;i<pages;i++){const d=document.createElement('div');d.className='pguide';d.style.top=(i*A4H*z)+'px';d.style.width=(794*z)+'px';d.innerHTML='<span>Page '+(i+1)+' starts here</span>';g.appendChild(d)}})}
+for(let i=1;i<pages;i++){const d=document.createElement('div');d.className='pguide';d.style.top=(i*A4H*z)+'px';d.style.width=(794*z)+'px';d.innerHTML='<span>Page '+(i+1)+' starts here — print margin gap automatic</span>';g.appendChild(d)}})}
 
 // ---- translate typed text
 const strs=()=>{const a=[D.role,D.sum,D.cTitle,D.customL,D.customV,D.footer,D.nat,D.marital,D.city,D.country,D.pob,D.lic,D.sigP];D.jobs.concat(D.edus).forEach(j=>{a.push(j.t,j.c);lines(j.d).forEach(x=>a.push(x))});D.langs.forEach(l=>{if(!l.c)a.push(l.n)});
