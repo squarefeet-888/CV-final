@@ -26,7 +26,11 @@ textarea{min-height:70px;resize:vertical}.r2{display:grid;grid-template-columns:
 .x{position:absolute;top:0;right:0;background:#fff;color:#b3261e;padding:0 6px;border-radius:0 6px 0 6px;font-weight:700}
 .sw{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.sw span{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px #ccc}
 .pp{width:70px;height:90px;border-radius:6px;background:#e4e8ee;object-fit:cover;display:block}
-.main{padding:20px;overflow:auto}.pwrap{width:max-content;margin:0 auto}
+.main{padding:20px;overflow:auto}.pwrap{width:max-content;margin:0 auto;position:relative}
+.pgbar{text-align:center;margin:0 0 12px}.pgbadge{display:inline-block;background:#4f46e5;color:#fff;font-weight:700;border-radius:999px;padding:7px 16px;font-size:14px}
+.pguide{position:absolute;left:0;border-top:2px dashed #e11d48;z-index:5;pointer-events:none}
+.pguide span{position:absolute;right:0;top:-11px;background:#e11d48;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:2px 10px}
+.printhint{font-size:12px;color:#6b7783}
 .modal{display:none;position:fixed;inset:0;background:rgba(20,24,32,.72);z-index:20;flex-direction:column}.modal.open{display:flex}
 .mbar{background:#fff;padding:10px 18px;display:flex;justify-content:space-between;align-items:center}.mbody{flex:1;overflow:auto;padding:20px}
 /* paper */
@@ -53,8 +57,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:1000px){.app{display:block}.side{position:static;height:auto;border-right:0}.main{padding:12px 6px}}
 @media(max-width:640px){header.top{padding:10px;flex-wrap:wrap;gap:8px}header.top button{padding:8px 10px}.r2{grid-template-columns:1fr}input,select,textarea{font-size:16px}.mbar{flex-wrap:wrap;gap:8px}.mbody{padding:12px 6px}}
 @media print{@page{size:A4;margin:0}html,body{background:#fff;height:auto}header.top,.side,.mbar{display:none!important}.app{display:block;min-height:0}.main{padding:0;overflow:visible}.pwrap{width:auto;margin:0}.paper{width:210mm;min-height:296mm;box-shadow:none;zoom:1!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.en,table.pd tr{break-inside:avoid}h3{break-after:avoid}
-.modal{position:static;background:none;display:none}.modal.open{display:block}.mbody{padding:0;overflow:visible}body.pm .app{display:none}}
+.en,table.pd tr,.sig,.lg{break-inside:avoid}h3{break-after:avoid;break-inside:avoid}
+.pguide,.pgbar{display:none!important}.modal{position:static;background:none;display:none}.modal.open{display:block}.mbody{padding:0;overflow:visible}body.pm .app{display:none}}
 </style>
 </head>
 <body>
@@ -74,9 +78,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div class="row" style="margin-top:6px"><button class="pri" id="txbtn">🌐 Translate all my text</button><button class="del" id="txclr">Clear translations</button></div><div id="txst" role="status" aria-live="polite" style="font-size:12px;color:#4f46e5;margin:4px 0"></div>
 <small style="color:#6b7783">Changing the CV language translates the whole CV automatically — headings and your typed text (headline, summary, job titles, descriptions, skills, hobbies, city/country, etc.). Names, email, phone, website and employer/school names stay as typed. It uses your browser’s built-in translator if available, otherwise an online translation service, so you need internet the first time each text is translated. Review the result in Preview.</small><label>Language level display</label><select data-k="lgStyle"><option value="dots">Dots</option><option value="text">Text (Native, Fluent…)</option><option value="both">Text + dots</option></select><div id="langs"></div><button class="sec" data-add="langs">+ Add language</button></div></details>
 </div>
-<div class="main"><div class="pwrap"><div id="paper" class="paper"></div></div></div>
+<div class="main"><div class="pgbar"><span class="pgbadge" id="pgcount2">📄 A4</span></div><div class="pwrap"><div id="paper" class="paper"></div><div id="guides"></div></div></div>
 </div>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="CV preview"><div class="mbar"><b>Preview — check your CV before downloading</b><span><button type="button" class="sec" id="mclose">← Back to editing</button> <button type="button" class="pri" id="mprint">Download PDF</button></span></div><div class="mbody"><div class="pwrap"><div id="pv" class="paper"></div></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="CV preview"><div class="mbar"><b>Preview — check your CV before downloading</b> <span class="pgbadge" id="pgcount">📄 A4</span> <span class="printhint">PDF print: Paper <b>A4</b> · Margins <b>None</b> · Background graphics <b>ON</b></span><span><button type="button" class="sec" id="mclose">← Back to editing</button> <button type="button" class="pri" id="mprint">Download PDF</button></span></div><div class="mbody"><div class="pwrap"><div id="pv" class="paper"></div><div id="guidesPv"></div></div></div></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const T=[
@@ -103,7 +107,7 @@ sum:'I have worked for 9 years as a business-to-business account manager, with a
 jobs:[{t:'Account Manager',o:'Agency Hopscotch',c:'Montpellier',s:'2013-02',e:'2020-05',d:'Managed a portfolio of B2B French and international clients\nImproved brand development and partnership processes\nProduced analytical reports for the international team'},{t:'Sales Assistant',o:'Nouvelle',c:'Marseille',s:'2011-04',e:'2013-06',d:'Handled the B2B client portfolio\nSupported product presentations and campaigns'}],
 edus:[{t:'Communications Manager Diploma',o:'EFAP',c:'Montpellier',s:'2006-09',e:'2009-06',d:'Communications diploma, graduated June 2009.'}],
 langs:[{c:'fr',n:'',l:5},{c:'es',n:'',l:4},{c:'en',n:'',l:3}],cvLang:'en',lgStyle:'dots',showTitle:true,srcLang:'en',txOn:true,txOK:false,txc:{},skills:'Autonomy\nListening skills\nResponsiveness\nOrganisation',expertise:'',dob:'',sigImg:'',hobbies:'Cinema\nCooking\nInterior decoration',
-fmt:'001',accent:'',font:'Arial',size:12,style:'normal',bold:true,custom:[],photo:''};
+fmt:'001',accent:'',font:'Arial',size:12,style:'normal',bold:true,custom:[],photo:'',fit1:false};
 const LC=['en','si','ta','hi','fr','de','es','it','pt','ru','nl','zh','ja','ko','th','ar','tr'];
 const LX=['bn','ur','pa','mr','te','kn','ml','gu','ne','id','ms','vi','fil','my','km','fa','he','el','pl','cs','sk','hu','ro','bg','uk','sv','no','da','fi','is','sw','af','ca','hr','sr','sl','lt','lv','et','ka','hy','kk','uz','mn','la','ga','cy'];
 const LOC={en:'en-GB',si:'si-LK',ta:'ta-LK',hi:'hi-IN',fr:'fr-FR',de:'de-DE',es:'es-ES',it:'it-IT',pt:'pt-PT',ru:'ru-RU',nl:'nl-NL',zh:'zh-CN',ja:'ja-JP',ko:'ko-KR',th:'th-TH-u-ca-gregory',ar:'ar-u-ca-gregory-nu-latn',tr:'tr-TR'};
@@ -153,6 +157,7 @@ $('#more').innerHTML=[...SH,...LG].map(([k,l])=>`<details class="m"><summary>${l
 $('#design').innerHTML=`<label>Font</label><select data-k="font">${Object.keys(FONTS).map(f=>`<option>${f}</option>`).join('')}</select>
 <div class="r2"><div><label>Font size: <span id="szv"></span>px</label><input type="range" min="9" max="15" step=".5" data-k="size"></div><div><label>Font style</label><select data-k="style"><option value="normal">Normal</option><option value="italic">Italic</option></select></div></div>
 <label><input type="checkbox" data-k="bold"> Bold headlines</label><label><input type="checkbox" data-k="showTitle"> Show “RESUME” headline at the top</label>
+<label><input type="checkbox" data-k="fit1"> Fit to 1 A4 page (auto adjust size)</label>
 <label>Accent colour</label><div class="row"><input type="color" id="acol"><button class="sec" id="areset">Use template colour</button></div><div class="sw">${COLORS.slice(1).map(c=>`<button type="button" style="background:${c}" data-c="${c}" aria-label="Accent colour ${c}" title="${c}"></button>`).join('')}</div>`;
 function bind(){$$('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!D[k];else el.value=D[k]==null?'':D[k];
 el.oninput=()=>{D[k]=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value;draw();scheduleTx()}})}
@@ -244,8 +249,19 @@ $$('.fmt').forEach(f=>{const on=f.dataset.n===r.t.n;f.classList.toggle('on',on);
 if(D.sigImg!==lastSig){lastSig=D.sigImg;$('#sigprev').innerHTML=D.sigImg?`<img src="${D.sigImg}" alt="Signature preview" style="max-height:50px;margin:6px 0">`:''}
 if(D.photo!==lastPhoto){lastPhoto=D.photo;$('#pphoto').innerHTML=D.photo?`<img class="pp" src="${D.photo}" alt="Profile photo preview">`:'<div class="pp"></div>'}
 const targets=forcePv||$('#modal').classList.contains('open')?['#paper','#pv']:['#paper'];
-targets.forEach(s=>{const p=$(s);p.className=r.cls;p.lang=D.cvLang||'en';p.dir=['ar','ur','fa','he'].includes(D.cvLang)?'rtl':'ltr';p.style.cssText=r.css;p.innerHTML=r.html});fit()}
-function fit(){const m=$('.main').clientWidth-40;$('#paper').style.zoom=Math.min(1,m/794);const v=$('.mbody').clientWidth-40;$('#pv').style.zoom=Math.min(1,v/794)}
+targets.forEach(s=>{const p=$(s);p.className=r.cls;p.lang=D.cvLang||'en';p.dir=['ar','ur','fa','he'].includes(D.cvLang)?'rtl':'ltr';p.style.cssText=r.css;p.innerHTML=r.html});fit();pageInfo()}
+function fit(){const m=$('.main').clientWidth-40;$('#paper').style.zoom=Math.max(.1,Math.min(1,m/794));const v=$('.mbody').clientWidth-40;$('#pv').style.zoom=Math.max(.1,Math.min(1,v/794))}
+const A4H=1123;/* A4 page height in px at paper width 794px = 210 x 297 mm */
+function pageInfo(){const p=$('#paper'),v=$('#pv');p.style.zoom=1;v.style.zoom=1;let h=p.scrollHeight;
+if(D.fit1&&h>A4H){let sc=Math.max(.6,(A4H-8)/h);[p,v].forEach(x=>x.style.fontSize=(D.size*sc)+'px');h=p.scrollHeight;
+if(h>A4H){sc=Math.max(.52,sc*(A4H-8)/h);[p,v].forEach(x=>x.style.fontSize=(D.size*sc)+'px');h=p.scrollHeight}}
+const pages=Math.max(1,Math.ceil((h-4)/A4H));
+const label='📄 A4 (210 × 297 mm) · '+pages+(pages>1?' pages':' page');
+$('#pgcount').textContent=label;
+$('#pgcount2').textContent=label+(pages>1?' — red line = new page starts':' — fits 1 A4 page ✓');
+fit();
+[[p,'#guides'],[v,'#guidesPv']].forEach(([el,sel])=>{const z=parseFloat(el.style.zoom)||1,g=$(sel);g.innerHTML='';
+for(let i=1;i<pages;i++){const d=document.createElement('div');d.className='pguide';d.style.top=(i*A4H*z)+'px';d.style.width=(794*z)+'px';d.innerHTML='<span>Page '+(i+1)+' starts here</span>';g.appendChild(d)}})}
 
 // ---- translate typed text
 const strs=()=>{const a=[D.role,D.sum,D.cTitle,D.customL,D.customV,D.footer,D.nat,D.marital,D.city,D.country,D.pob,D.lic,D.sigP];D.jobs.concat(D.edus).forEach(j=>{a.push(j.t,j.c);lines(j.d).forEach(x=>a.push(x))});D.langs.forEach(l=>{if(!l.c)a.push(l.n)});
@@ -273,7 +289,7 @@ $('#txclr').onclick=()=>{D.txc={};$('#txst').textContent='Translations cleared.'
 $('select[data-k=cvLang]').addEventListener('change',e=>{D.cvLang=e.target.value;$('#txst').textContent='';draw();translateAll(true)});
 $('select[data-k=srcLang]').addEventListener('change',e=>{D.srcLang=e.target.value;translateAll(true)});
 $('input[data-k=txOn]').addEventListener('change',e=>{D.txOn=e.target.checked;draw();if(D.txOn)translateAll(true)});
-addEventListener('resize',fit);
+addEventListener('resize',()=>{fit();pageInfo()});
 $$('details>summary').forEach(sm=>sm.addEventListener('click',e=>{e.preventDefault();const d=sm.parentElement;d.open=!d.open}));
 bind();fmts();lists();draw();setTimeout(()=>translateAll(true),600);
 </script>
